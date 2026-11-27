@@ -283,7 +283,10 @@
 
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden shadow-sm">
               <div class="flex items-center justify-between mb-2">
-                <p class="text-[10px] sm:text-xs font-mono uppercase text-slate-400 truncate">Workstations</p>
+                <p class="text-[10px] sm:text-xs font-mono uppercase text-slate-400 truncate flex items-center gap-1.5">
+                  <span>Workstations</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block shrink-0" title="Live"></span>
+                </p>
                 <div class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs sm:text-sm">
                   <i class="fa-solid fa-laptop-code"></i>
                 </div>
@@ -305,63 +308,99 @@
           </div>
 
           <!-- Analytics & Roles -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col justify-between space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h3 class="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm flex items-center gap-2">
-                  <i class="fa-solid fa-chart-bar text-teal-500"></i> Activity & Login Breakdown
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+            <div class="min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3 h-[350px] overflow-hidden">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
+                <h3 class="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm flex items-center gap-2 truncate">
+                  <i class="fa-solid fa-chart-bar text-teal-500 shrink-0"></i> Activity & Login Breakdown
                 </h3>
-                <div class="flex items-center gap-2 bg-teal-500/10 border border-teal-500/20 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                <div class="flex items-center gap-2 bg-teal-500/10 border border-teal-500/20 px-3 py-1.5 rounded-xl self-start sm:self-auto shrink-0">
                   <i class="fa-solid fa-calendar-day text-teal-600 dark:text-teal-400 text-xs"></i>
                   <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300">Today's Login Count:</span>
                   <span id="todaysLoginCount" class="text-sm font-bold font-mono text-teal-600 dark:text-teal-400">0</span>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1">
+              <!-- 4 Top Mode Options -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+                <button type="button" onclick="selectBreakdownOption('pc')" id="breakdown-opt-pc" class="breakdown-opt-btn min-w-0 px-2.5 py-2 rounded-xl text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 border transition-all bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/40">
+                  <i class="fa-solid fa-desktop text-emerald-500 shrink-0"></i>
+                  <span class="truncate">PC-wise</span>
+                </button>
+                <button type="button" onclick="selectBreakdownOption('ip')" id="breakdown-opt-ip" class="breakdown-opt-btn min-w-0 px-2.5 py-2 rounded-xl text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 border transition-all bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-indigo-500/40">
+                  <i class="fa-solid fa-network-wired text-indigo-500 shrink-0"></i>
+                  <span class="truncate">IP-wise</span>
+                </button>
+                <button type="button" onclick="selectBreakdownOption('user')" id="breakdown-opt-user" class="breakdown-opt-btn min-w-0 px-2.5 py-2 rounded-xl text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 border transition-all bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-amber-500/40">
+                  <i class="fa-solid fa-user-check text-amber-500 shrink-0"></i>
+                  <span class="truncate">User Logins</span>
+                </button>
+                <button type="button" onclick="selectBreakdownOption('graph')" id="breakdown-opt-graph" class="breakdown-opt-btn min-w-0 px-2.5 py-2 rounded-xl text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 border transition-all bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-teal-500/40">
+                  <i class="fa-solid fa-chart-line text-teal-500 shrink-0"></i>
+                  <span class="truncate">Graph</span>
+                </button>
+              </div>
+
+              <!-- Selected Option View Area -->
+              <div class="flex-1 min-h-0 overflow-hidden">
                 <!-- PC-wise Activity -->
-                <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col">
-                  <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-slate-200 dark:border-slate-800/80">
+                <div id="breakdown-panel-pc" class="breakdown-panel bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col h-full min-h-0 overflow-hidden">
+                  <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200 dark:border-slate-800/80 shrink-0">
                     <span class="text-[11px] font-mono uppercase font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <i class="fa-solid fa-desktop text-emerald-500"></i> PC-wise Activity
                     </span>
-                    <span id="pcActivityTotalBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    <span id="pcActivityTotalBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                   </div>
-                  <div id="pcWiseActivityList" class="space-y-1.5 overflow-y-auto max-h-48 text-xs font-mono flex-1"></div>
+                  <div id="pcWiseActivityList" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-1 text-xs font-mono"></div>
                 </div>
 
                 <!-- IP-wise Activity -->
-                <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col">
-                  <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-slate-200 dark:border-slate-800/80">
+                <div id="breakdown-panel-ip" class="breakdown-panel hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col h-full min-h-0 overflow-hidden">
+                  <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200 dark:border-slate-800/80 shrink-0">
                     <span class="text-[11px] font-mono uppercase font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <i class="fa-solid fa-network-wired text-indigo-500"></i> IP-wise Activity
                     </span>
-                    <span id="ipActivityTotalBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    <span id="ipActivityTotalBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                   </div>
-                  <div id="ipWiseActivityList" class="space-y-1.5 overflow-y-auto max-h-48 text-xs font-mono flex-1"></div>
+                  <div id="ipWiseActivityList" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-1 text-xs font-mono"></div>
                 </div>
 
                 <!-- User-wise Login Count -->
-                <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col">
-                  <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-slate-200 dark:border-slate-800/80">
+                <div id="breakdown-panel-user" class="breakdown-panel hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col h-full min-h-0 overflow-hidden">
+                  <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200 dark:border-slate-800/80 shrink-0">
                     <span class="text-[11px] font-mono uppercase font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <i class="fa-solid fa-user-check text-amber-500"></i> User-wise Login Count
                     </span>
-                    <span id="userLoginTotalBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    <span id="userLoginTotalBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                   </div>
-                  <div id="userWiseLoginList" class="space-y-1.5 overflow-y-auto max-h-48 text-xs font-mono flex-1"></div>
+                  <div id="userWiseLoginList" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-1 text-xs font-mono"></div>
+                </div>
+
+                <!-- 24h User Logins Realtime Graph -->
+                <div id="breakdown-panel-graph" class="breakdown-panel hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col h-full min-h-0 overflow-hidden">
+                  <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200 dark:border-slate-800/80 shrink-0">
+                    <span class="text-[11px] font-mono uppercase font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <i class="fa-solid fa-chart-line text-teal-500"></i> Last 24h Logins per User (Realtime)
+                    </span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live
+                    </span>
+                  </div>
+                  <div class="relative flex-1 min-h-0 w-full">
+                    <canvas id="dayActivityChart"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 rounded-2xl flex flex-col justify-between shadow-sm space-y-3">
-              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h3 class="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm flex items-center gap-2">
-                  <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> Recent Portal Activities
+            <div class="min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 rounded-2xl flex flex-col gap-3 shadow-sm h-[350px] overflow-hidden">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
+                <h3 class="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm flex items-center gap-2 truncate">
+                  <i class="fa-solid fa-clock-rotate-left text-indigo-500 shrink-0"></i> Recent Portal Activities
                 </h3>
-                <span id="portalActivityTotalBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">0</span>
+                <span id="portalActivityTotalBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">0</span>
               </div>
-              <div id="recentPortalActivityList" class="space-y-2 overflow-y-auto max-h-56 text-xs font-mono flex-1 pr-0.5"></div>
+              <div id="recentPortalActivityList" class="space-y-2 overflow-y-auto flex-1 min-h-0 pr-1 text-xs font-mono"></div>
             </div>
           </div>
         </section>
@@ -777,6 +816,8 @@
     let visiblePasswords = {};
 
     let rolesChart = null;
+    let dayActivityChart = null;
+    let activeBreakdownOption = 'pc';
     let autoSyncInterval = null;
 
     const INACTIVITY_LIMIT = 3 * 60; // 180 seconds = 3 min
@@ -872,7 +913,7 @@
       document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-moon text-sm' : 'fa-solid fa-sun text-sm text-amber-500';
       document.getElementById('themeLabel').innerText = isDark ? 'Dark Mode' : 'Light Mode';
       
-      if (rolesChart) updateCharts();
+      if (rolesChart || dayActivityChart) updateCharts();
     }
 
     function checkAuthSession() {
@@ -1427,6 +1468,73 @@
       renderBreakdownList('pcWiseActivityList', pcEntries, 'No PC activity', 'text-emerald-600 dark:text-emerald-400');
       renderBreakdownList('ipWiseActivityList', ipEntries, 'No IP activity', 'text-indigo-600 dark:text-indigo-400');
       renderBreakdownList('userWiseLoginList', userEntries, 'No user logins', 'text-amber-600 dark:text-amber-400');
+    }
+
+    function selectBreakdownOption(option) {
+      activeBreakdownOption = option;
+
+      const activeClasses = ['bg-teal-500/15', 'text-teal-700', 'dark:text-teal-300', 'border-teal-500/40'];
+      const inactiveClasses = ['bg-slate-50', 'dark:bg-slate-950', 'text-slate-600', 'dark:text-slate-400', 'border-slate-200', 'dark:border-slate-800'];
+
+      ['pc', 'ip', 'user', 'graph'].forEach(key => {
+        const btn = document.getElementById(`breakdown-opt-${key}`);
+        const panel = document.getElementById(`breakdown-panel-${key}`);
+
+        if (btn) {
+          if (key === option) {
+            btn.classList.remove(...inactiveClasses);
+            btn.classList.add(...activeClasses);
+          } else {
+            btn.classList.remove(...activeClasses);
+            btn.classList.add(...inactiveClasses);
+          }
+        }
+
+        if (panel) {
+          if (key === option) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+      });
+
+      if (option === 'graph') {
+        initCharts();
+        updateCharts();
+      }
+    }
+
+    function formatDayKey(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(dateObj.getDate())}-${pad(dateObj.getMonth() + 1)}-${dateObj.getFullYear()}`;
+    }
+
+    function getLast24hUserLoginSeries() {
+      const cutoff = Date.now() - (24 * 60 * 60 * 1000);
+      const userCounts = {};
+
+      Object.entries(dbData.user_activity || {}).forEach(([key, act]) => {
+        if (!act) return;
+        const rawTime = (act.time || act.date || act.timestamp || key || '');
+        const dt = parseActivityDate(rawTime);
+        if (!dt) return;
+        const ts = dt.getTime();
+        if (ts >= cutoff && ts <= Date.now() + 60000) {
+          const user = (act.user && String(act.user).trim()) ? String(act.user).trim() : 'Unknown';
+          userCounts[user] = (userCounts[user] || 0) + 1;
+        }
+      });
+
+      const entries = Object.entries(userCounts).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        return {
+          labels: ['No Logins (24h)'],
+          counts: [0]
+        };
+      }
+
+      return {
+        labels: entries.map(([u]) => u),
+        counts: entries.map(([, c]) => c)
+      };
     }
 
     function updateBadgesAndStats() {
@@ -2131,6 +2239,53 @@
           }
         });
       }
+
+      const dayCanvas = document.getElementById('dayActivityChart');
+      if (dayCanvas && !dayActivityChart) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+        const ctxDay = dayCanvas.getContext('2d');
+        dayActivityChart = new Chart(ctxDay, {
+          type: 'bar',
+          data: {
+            labels: [],
+            datasets: [{
+              label: 'Logins (24h)',
+              data: [],
+              backgroundColor: 'rgba(20, 184, 166, 0.65)',
+              borderColor: '#14b8a6',
+              borderWidth: 1.5,
+              borderRadius: 6,
+              maxBarThickness: 36
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: gridColor },
+                ticks: {
+                  color: tickColor,
+                  stepSize: 1,
+                  precision: 0,
+                  font: { family: 'JetBrains Mono', size: 10 }
+                }
+              }
+            }
+          }
+        });
+      }
     }
 
     function updateCharts() {
@@ -2143,9 +2298,25 @@
       if (adminEl) adminEl.innerText = adminCount;
       if (opEl) opEl.innerText = opCount;
 
-      if (!rolesChart) return;
-      rolesChart.data.datasets[0].data = [adminCount, opCount];
-      rolesChart.update();
+      if (rolesChart) {
+        rolesChart.data.datasets[0].data = [adminCount, opCount];
+        rolesChart.update();
+      }
+
+      if (dayActivityChart) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+        const series = getLast24hUserLoginSeries();
+
+        dayActivityChart.options.scales.x.grid.color = gridColor;
+        dayActivityChart.options.scales.x.ticks.color = tickColor;
+        dayActivityChart.options.scales.y.grid.color = gridColor;
+        dayActivityChart.options.scales.y.ticks.color = tickColor;
+        dayActivityChart.data.labels = series.labels;
+        dayActivityChart.data.datasets[0].data = series.counts;
+        dayActivityChart.update('none');
+      }
     }
 
     function showToast(message, type = 'info') {
