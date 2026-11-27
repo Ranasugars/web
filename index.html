@@ -1141,6 +1141,35 @@
       }
     }
 
+    async function prunePortalActivityToLimit(cleanUrl, maxKeep = 50) {
+      try {
+        const res = await fetch(`${cleanUrl}/portal_activity.json`);
+        if (!res.ok) return;
+        const raw = await res.json();
+        if (!raw || typeof raw !== 'object') return;
+
+        const sorted = Object.entries(raw)
+          .filter(([, item]) => item && typeof item === 'object')
+          .sort(([keyA, a], [keyB, b]) => {
+            const tA = a.ts || (parseActivityDate(a.time || keyA)?.getTime() || 0);
+            const tB = b.ts || (parseActivityDate(b.time || keyB)?.getTime() || 0);
+            if (tB !== tA) return tB - tA;
+            return keyB.localeCompare(keyA);
+          });
+
+        if (sorted.length > maxKeep) {
+          const toDelete = sorted.slice(maxKeep);
+          await Promise.all(
+            toDelete.map(([oldKey]) =>
+              fetch(`${cleanUrl}/portal_activity/${encodeURIComponent(oldKey)}.json`, { method: 'DELETE' })
+            )
+          );
+        }
+      } catch (e) {
+        console.error("Portal activity prune failed:", e);
+      }
+    }
+
     async function logPortalActivity(action, details = '') {
       try {
         const cleanUrl = FIREBASE_URL.replace(/\/?$/, "");
@@ -1161,6 +1190,8 @@
             ts: now.getTime()
           })
         });
+
+        await prunePortalActivityToLimit(cleanUrl, 50);
       } catch (e) {
         console.error("Portal activity log failed:", e);
       }
